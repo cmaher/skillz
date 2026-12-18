@@ -1,0 +1,20 @@
+# Example skillz machine config. Copy to ~/.config/skillz/config.toml and edit; never commit the real one.
+# A missing config file is fine: every option has a default.
+# Paths may start with "~", which expands to your home directory.
+
+# Optional. Symlinks in the global skill folders (and ~/.codex/skills) whose link text points inside one of these
+# folders are left over from an older installer. `skillz install` removes such a link before installing, but only
+# when its name is a skill skillz links; legacy links to other skills are left alone.
+# Default: ["~/projects/dotfiles/claude/skills"]
+legacy_roots = ["~/projects/dotfiles/claude/skills"]
+
+# Optional. Folders of hand-written skills owned by other repos: each <root>/<dir>/SKILL.md is linked into the global
+# skill folders under the name in its frontmatter (so uruk's skills/project-new is linked as project:new).
+# A name that clashes with a skill in skills/ or another external skill is a config error. Default: [].
+external_roots = ["~/projects/uruk/skills"]
+
+# Optional. Further global skill folders to link every skill into, beyond ~/.claude, ~/.agents and ~/.gemini
+# (e.g. a second Claude config directory). Default: [].
+extra_skill_dirs = []
+
+# Project rules need no config: put them in ~/.config/skillz/directives/<repo folder name>/<skill>/*.md.

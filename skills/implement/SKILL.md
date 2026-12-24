@@ -38,16 +38,19 @@ Accept whichever form the user provides:
 ## Single Unit
 
 1. Read the full ticket (`uruk ticket --output json show <id>`) or spec, plus every `Files to read first` file.
-2. Claim: `uruk ticket --output json update <id> --status in_progress`.
+2. Claim: `uruk ticket --output json update <id> --status in_progress`. In a subagent, add `--worker <name>` (your worker name from your start context) to record yourself as the worker.
 3. Implement within scope.
 4. Verify with the project's documented build/lint/test commands (`CLAUDE.md`, `AGENTS.md`, or `Makefile`).
 5. Commit on the working branch (never switch branches; no ticket IDs in commit messages; no push or PR unless asked).
 6. Close and summarize: `uruk ticket --output json update <id> --status closed`, then `uruk ticket set-meta <id> pr_summary "<1–2 sentence summary>" --output json`.
+   If the acceptance criteria need a person to check the result (visual/UX, a deploy, an external system, anything you cannot verify yourself), set `--status to_verify` instead of closing; it releases your claim. Never close a `to_verify` ticket or rework one unless asked: the human closes it or sends it back to `open`.
 7. Report a concise summary of what changed and what was verified.
 
 ## Epic / Multi-Unit
 
 **Ready units:** `uruk ticket --output json ready <epic-id>` returns open, unblocked descendants by priority then rank. Skip entries with open children (`children_closed < children_total`) — they are sub-epics and their children are already in the list. Close a sub-epic once all its children are closed. Re-query after every unit or wave (dependencies may have unblocked) until no ready leaf tickets remain.
+
+**Working from a queue:** only when the user gave you a queue (or said "work the queue", or your session is bound to one) and the epic has no ready leaves left, run `uruk queue next`: it names the first queued item with ready work and lists its ready tickets, then "Skipped:" items with why. Continue with that item's ready tickets as the new epic and tell the user about skipped `to_verify` items. `next` claims nothing; claim tickets as usual. Without a queue, stop when the epic is done.
 
 Choose an execution mode:
 - **Direct (default):** work ready units sequentially in this context, running Single Unit steps 1–6 for each. Always use Direct when a caller like `auto` says not to dispatch subagents, or when units are tightly coupled.
@@ -56,20 +59,20 @@ Choose an execution mode:
 ### Subagent Prompt Must Include
 
 - The ticket ID and `uruk ticket --output json show <id>` to read it, with the section meanings: **Description** (what/why), **Context** (neighbors), **Files to read first** (read before editing), **Files to change** (intended scope), **Out of scope** (hard boundary), **Acceptance Criteria** (verify all before closing).
-- Claim: `uruk ticket --output json update <id> --status in_progress`.
+- Claim: `uruk ticket --output json update <id> --status in_progress --worker <name>`, using the worker name its start context gives it (or the parent claims for it first: `uruk ticket claim <id> --worker <agentId>`, with the id the Agent tool returned). Check on helpers with `uruk ticket list -q 'status:in_progress worker:none'` (claimed, no worker) and `worker:quiet` (no beat for 10 minutes).
 - "Previous unit accomplished: <1–2 sentences>" when relevant.
 - Scope rule: small consequential edits are fine; genuine scope expansion or unclear requirements → return `BLOCKED: <what's missing>`, do not guess, do not close the ticket.
 - Other agents may be editing sibling tickets' files concurrently — keep changes focused.
 - `git add <files>` + `git commit` on the current branch; never switch branches or push; no ticket IDs in commit messages.
 - Run only the minimum tests for this change, not full CI.
-- Close: `uruk ticket --output json update <id> --status closed`, then return ONLY a 1–2 sentence summary plus any key values/paths the next unit needs.
+- Close: `uruk ticket --output json update <id> --status closed` (or `--status to_verify` when a human must check the result), then return ONLY a 1–2 sentence summary plus any key values/paths the next unit needs.
 
 ### After All Units
 
 1. Resolve `BLOCKED:` returns by asking the user, then re-dispatch.
 2. Run the project's full verification and fix integration issues.
 3. `uruk ticket set-meta <epic-id> pr_summary "<summary of all changes>" --output json`.
-4. Report a short final summary. No push or PR unless asked.
+4. Report a short final summary, listing every `to_verify` ticket awaiting the user. No push or PR unless asked.
 
 ## Guardrails
 
@@ -77,8 +80,9 @@ Choose an execution mode:
 - Never switch branches mid-work, add ticket IDs to commit messages, or push/open PRs unless asked.
 - Never skip re-querying `ready` after closing a unit.
 - Never dispatch or work a sub-epic directly — only ready entries with no open children.
+- Never close a `to_verify` ticket or a unit that still needs a human check.
 - Never ignore notes from a previous attempt; never leave a finished ticket open or an epic without `pr_summary`.
-- In subagent mode, never let parallel agents grab the same ticket unclaimed, and never dump full subagent transcripts into parent context.
+- In subagent mode, never let parallel agents grab the same ticket unclaimed (claim it for the subagent's worker first), and never dump full subagent transcripts into parent context.
 
 $ARGUMENTS
-<!-- compiled-from: specs/implement.md@641a0d4eff30 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/implement.md@6d7855cc6098 profile:local@38d1341a1946 -->

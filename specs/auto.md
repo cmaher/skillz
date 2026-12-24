@@ -55,6 +55,12 @@
 - Input can be a design doc, plan, branch prompt, or optional `uruk` tickets. If no design exists yet, run `design` with the user *before* starting the autonomous loop.
 - Verify directly with the repo's documented build/test/lint commands (`CLAUDE.md` / `AGENTS.md` / `Makefile`).
 - When working from uruk tickets: pick units from `uruk ticket ready <epic-id>` (skip entries with open children — sub-epics), group leaves into batches (re-parent with `uruk ticket update <id> --parent <sub-epic-id>` when a batch needs its own sub-epic), record contracts/decisions/known limits with `uruk ticket add-activity`, close tickets as their unit closes, and file follow-ups with `uruk ticket create` + `add-link`.
+- **uruk statuses and queues:**
+  - When a unit's acceptance needs a human to check the result (visual/UX, deploy, external system), set `uruk ticket update <id> --status to_verify` instead of closing; never close a `to_verify` ticket, and tell implementers the same. The final report lists every `to_verify` ticket awaiting the user.
+  - When the epic has no ready leaves and you are working from a queue (the user named one, or your session is bound to one), run `uruk queue next` and continue with the item it names; it claims nothing. Report the "Skipped:" items it lists, especially `to_verify` ones. Without a queue, the run ends when the epic is done.
+- **uruk workers:**
+  - When you dispatch a subagent for a ticket, record it: `uruk ticket claim <id> --worker <agentId>` (the Agent tool returns the id), or tell the subagent to claim with `--worker <name>` using the worker name its start context gives it.
+  - The hourly check-in (when uruk workers are available) starts with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compares commits and output as usual. The hourly scheduler wake-up stays: an idle orchestrator runs no hooks, so uruk cannot wake it.
 - Record contracts and fix batches under `tmp/`; keep a concise decision & known-limits log and present the full final report in chat when finished (units completed, review tiers/passes, decisions, follow-ups, known limits).
 - On a Hard stop, finish all unblocked units first, then present the single concrete question + recommended answer in chat.
 
@@ -64,5 +70,6 @@
 - Never run parallel reviewers (`N > 1`) on the same batch (false agreement, shared blind spots); one reviewer per batch, though different batches may be reviewed concurrently.
 - Never run batches in parallel when their owned paths overlap or one depends on the other; never let parallel implementers share a fix batch.
 - Never spawn a fresh implementer for fix batches when the batch's implementer can be messaged.
+- Never close a `to_verify` ticket or a unit that still needs a human check.
 - Never trust subagent test claims without verifying directly; never skip writing fix batches to disk.
 - Never treat severity (P0–P3) as contract class, never run lenses outside the threat model, never re-review after a minor pass or after Trim, never exceed 3 review passes.

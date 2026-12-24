@@ -33,6 +33,13 @@ Before anything else, load the user's rules for this skill in this project:
 - Pick units from `uruk ticket --output json ready <epic-id>`; skip entries with open children (`children_closed < children_total`) — those are sub-epics whose children are already listed.
 - Group leaf tickets into batches; when a batch needs its own sub-epic, create it (`uruk ticket create "..." --parent <epic-id>`) and re-parent the leaves (`uruk ticket update <id> --parent <sub-epic-id>`), mirroring any cross-batch `add-block` edges.
 - Record each contract, decision, pass classification, and known limit with `uruk ticket add-activity <id> "..."`; close tickets as their unit closes; file follow-ups with `uruk ticket create` + `uruk ticket add-link`.
+- When a unit's acceptance needs a human to check the result (visual/UX, deploy, external system), set `uruk ticket update <id> --status to_verify` instead of closing. Never close a `to_verify` ticket, and tell implementers the same. The final report lists every `to_verify` ticket awaiting the user.
+- When the epic has no ready leaves and you are working from a queue (the user named one, or your session is bound to one), run `uruk queue next` and continue with the item it names; it claims nothing. Report the "Skipped:" items it lists, especially `to_verify` ones. Without a queue, the run ends when the epic is done.
+
+### Recording uruk Workers
+
+- When you dispatch a subagent for a ticket, record it: `uruk ticket claim <id> --worker <agentId>` (the Agent tool returns the id), or tell the subagent to claim with `--worker <name>` using the worker name its start context gives it.
+- The hourly check-in (when uruk workers are available) starts with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compares commits and output as usual. The hourly scheduler wake-up stays: an idle orchestrator runs no hooks, so uruk cannot wake it.
 
 ## Driven Skills
 
@@ -154,7 +161,8 @@ Present one concrete question with your recommended answer.
 - Running batches in parallel when their owned paths overlap or one depends on the other, or sharing a fix batch between parallel implementers
 - Running independent, disjoint, ready batches one at a time
 - Trusting subagent test claims without running verification yourself
+- Closing a `to_verify` ticket, or closing a unit that still needs a human check
 - Treating P0–P3 as contract class, running off-contract lenses, exceeding 3 passes, or re-reviewing after a minor pass or Trim
 
 $ARGUMENTS
-<!-- compiled-from: specs/auto.md@b4bfb6bf3519 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/auto.md@d2bc098a251f profile:local@38d1341a1946 -->

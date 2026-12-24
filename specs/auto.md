@@ -33,7 +33,7 @@
   5. Triage findings yourself via `receiving-code-review` against the contract (P0–P3 ≠ contract class). Resolve via **code**, **documented known limit**, or **rejection** (prefer cheapest that satisfies contract). Write fix batch to disk (`tmp/<unit>-batch<N>.md`).
   6. Send fix batch to the SAME implementer; require every new test to fail when its fix is reverted; commit per batch.
   7. Verify directly yourself (tests/lint/`git status`/size budget — subagent claims are not evidence).
-  8. Decide re-review per tier, close unit, then start any batches that became ready (in parallel when the rules above allow).
+  8. Decide re-review per tier, close the unit (and any `uruk` tickets: close, or `--status to_verify` when a human must check the result; never close a `to_verify` ticket), then start any batches that became ready (in parallel when the rules above allow).
 - **Lens catalog (choose only lenses matching the threat model):**
   - `Contract conformance`, `Protocol / crypto / parsing`, `Integration / misuse`, `Mutation testing` (reviewer's own mutants), `Real dependency / real browser`, `Availability / DoS` (only if in threat model), `Fresh read`.
 - **Automatic scope-drift course corrections (decide, record, continue — do not stop):**
@@ -54,13 +54,13 @@
 ## Local
 - Input can be a design doc, plan, branch prompt, or optional `uruk` tickets. If no design exists yet, run `design` with the user *before* starting the autonomous loop.
 - Verify directly with the repo's documented build/test/lint commands (`CLAUDE.md` / `AGENTS.md` / `Makefile`).
-- When working from uruk tickets: pick units from `uruk ticket ready <epic-id>` (skip entries with open children — sub-epics), group leaves into batches (re-parent with `uruk ticket update <id> --parent <sub-epic-id>` when a batch needs its own sub-epic), record contracts/decisions/known limits with `uruk ticket add-activity`, close tickets as their unit closes, and file follow-ups with `uruk ticket create` + `add-link`.
+- When working from uruk tickets: pick units from `uruk ticket ready <epic-id>` (skip entries with open children — sub-epics), group leaves into batches (re-parent with `uruk ticket update <id> --parent <sub-epic-id>` when a batch needs its own sub-epic), record contracts/decisions/known limits with `uruk ticket add-activity`, close tickets as their unit closes (or set `--status to_verify` when a human must check the result; never close a `to_verify` ticket), and file follow-ups with `uruk ticket create` + `add-link`.
 - **uruk statuses and queues:**
   - When a unit's acceptance needs a human to check the result (visual/UX, deploy, external system), set `uruk ticket update <id> --status to_verify` instead of closing; never close a `to_verify` ticket, and tell implementers the same. The final report lists every `to_verify` ticket awaiting the user.
   - When the epic has no ready leaves and you are working from a queue (the user named one, or your session is bound to one), run `uruk queue next` and continue with the item it names; it claims nothing. Report the "Skipped:" items it lists, especially `to_verify` ones. Without a queue, the run ends when the epic is done.
 - **uruk workers:**
-  - When you dispatch a subagent for a ticket, record it: `uruk ticket claim <id> --worker <agentId>` (the Agent tool returns the id), or tell the subagent to claim with `--worker <name>` using the worker name its start context gives it.
-  - The hourly check-in (when uruk workers are available) starts with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compares commits and output as usual. The hourly scheduler wake-up stays: an idle orchestrator runs no hooks, so uruk cannot wake it.
+  - When you dispatch a subagent for a ticket, right after the Agent tool returns, claim the ticket for it: `uruk ticket update <id> --status in_progress --worker <agentId>` (agentId from the Agent tool result). The subagent does not claim; with Claude's uruk subagent hooks its context also names its worker (`wN`), which is the same worker. Tell implementers not to claim.
+  - Whenever you check on running subagents (e.g. a scheduled check-in), start with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compare commits and output.
 - Record contracts and fix batches under `tmp/`; keep a concise decision & known-limits log and present the full final report in chat when finished (units completed, review tiers/passes, decisions, follow-ups, known limits).
 - On a Hard stop, finish all unblocked units first, then present the single concrete question + recommended answer in chat.
 

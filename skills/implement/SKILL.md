@@ -38,12 +38,12 @@ Accept whichever form the user provides:
 ## Single Unit
 
 1. Read the full ticket (`uruk ticket --output json show <id>`) or spec, plus every `Files to read first` file.
-2. Claim: `uruk ticket --output json update <id> --status in_progress`. In a subagent, add `--worker <name>` (your worker name from your start context) to record yourself as the worker.
+2. Claim: `uruk ticket --output json update <id> --status in_progress`. (Skip when the dispatching parent already claimed it for you.)
 3. Implement within scope.
 4. Verify with the project's documented build/lint/test commands (`CLAUDE.md`, `AGENTS.md`, or `Makefile`).
 5. Commit on the working branch (never switch branches; no ticket IDs in commit messages; no push or PR unless asked).
 6. Close and summarize: `uruk ticket --output json update <id> --status closed`, then `uruk ticket set-meta <id> pr_summary "<1–2 sentence summary>" --output json`.
-   If the acceptance criteria need a person to check the result (visual/UX, a deploy, an external system, anything you cannot verify yourself), set `--status to_verify` instead of closing; it releases your claim. Never close a `to_verify` ticket or rework one unless asked: the human closes it or sends it back to `open`.
+   If the acceptance criteria need a person to check the result (visual/UX, a deploy, an external system, anything you cannot verify yourself), set `--status to_verify` instead of closing; it releases your claim. Never close a `to_verify` ticket or rework one unless asked: the human closes it or sends it back to `open`. Set `pr_summary` in both cases.
 7. Report a concise summary of what changed and what was verified.
 
 ## Epic / Multi-Unit
@@ -59,7 +59,7 @@ Choose an execution mode:
 ### Subagent Prompt Must Include
 
 - The ticket ID and `uruk ticket --output json show <id>` to read it, with the section meanings: **Description** (what/why), **Context** (neighbors), **Files to read first** (read before editing), **Files to change** (intended scope), **Out of scope** (hard boundary), **Acceptance Criteria** (verify all before closing).
-- Claim: `uruk ticket --output json update <id> --status in_progress --worker <name>`, using the worker name its start context gives it (or the parent claims for it first: `uruk ticket claim <id> --worker <agentId>`, with the id the Agent tool returned). Check on helpers with `uruk ticket list -q 'status:in_progress worker:none'` (claimed, no worker) and `worker:quiet` (no beat for 10 minutes).
+- Claim: the parent claims the ticket for the subagent right after the Agent tool returns: `uruk ticket update <id> --status in_progress --worker <agentId>` (agentId from the Agent tool result). The subagent does not claim; with Claude's uruk subagent hooks its context also names its worker (`wN`), which is the same worker. Check on helpers with `uruk ticket list -q 'status:in_progress worker:none'` (claimed, no worker) and `worker:quiet` (no beat for 10 minutes).
 - "Previous unit accomplished: <1–2 sentences>" when relevant.
 - Scope rule: small consequential edits are fine; genuine scope expansion or unclear requirements → return `BLOCKED: <what's missing>`, do not guess, do not close the ticket.
 - Other agents may be editing sibling tickets' files concurrently — keep changes focused.
@@ -82,7 +82,7 @@ Choose an execution mode:
 - Never dispatch or work a sub-epic directly — only ready entries with no open children.
 - Never close a `to_verify` ticket or a unit that still needs a human check.
 - Never ignore notes from a previous attempt; never leave a finished ticket open or an epic without `pr_summary`.
-- In subagent mode, never let parallel agents grab the same ticket unclaimed (claim it for the subagent's worker first), and never dump full subagent transcripts into parent context.
+- In subagent mode, never let parallel agents grab the same ticket unclaimed (the parent claims it for the subagent's worker first), and never dump full subagent transcripts into parent context.
 
 $ARGUMENTS
-<!-- compiled-from: specs/implement.md@6d7855cc6098 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/implement.md@6ccf415bad7b profile:local@38d1341a1946 -->

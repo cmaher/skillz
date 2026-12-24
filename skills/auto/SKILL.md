@@ -32,14 +32,14 @@ Before anything else, load the user's rules for this skill in this project:
 
 - Pick units from `uruk ticket --output json ready <epic-id>`; skip entries with open children (`children_closed < children_total`) — those are sub-epics whose children are already listed.
 - Group leaf tickets into batches; when a batch needs its own sub-epic, create it (`uruk ticket create "..." --parent <epic-id>`) and re-parent the leaves (`uruk ticket update <id> --parent <sub-epic-id>`), mirroring any cross-batch `add-block` edges.
-- Record each contract, decision, pass classification, and known limit with `uruk ticket add-activity <id> "..."`; close tickets as their unit closes; file follow-ups with `uruk ticket create` + `uruk ticket add-link`.
+- Record each contract, decision, pass classification, and known limit with `uruk ticket add-activity <id> "..."`; close tickets as their unit closes (or set `--status to_verify` when a human must check the result; never close a `to_verify` ticket); file follow-ups with `uruk ticket create` + `uruk ticket add-link`.
 - When a unit's acceptance needs a human to check the result (visual/UX, deploy, external system), set `uruk ticket update <id> --status to_verify` instead of closing. Never close a `to_verify` ticket, and tell implementers the same. The final report lists every `to_verify` ticket awaiting the user.
 - When the epic has no ready leaves and you are working from a queue (the user named one, or your session is bound to one), run `uruk queue next` and continue with the item it names; it claims nothing. Report the "Skipped:" items it lists, especially `to_verify` ones. Without a queue, the run ends when the epic is done.
 
 ### Recording uruk Workers
 
-- When you dispatch a subagent for a ticket, record it: `uruk ticket claim <id> --worker <agentId>` (the Agent tool returns the id), or tell the subagent to claim with `--worker <name>` using the worker name its start context gives it.
-- The hourly check-in (when uruk workers are available) starts with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compares commits and output as usual. The hourly scheduler wake-up stays: an idle orchestrator runs no hooks, so uruk cannot wake it.
+- When you dispatch a subagent for a ticket, right after the Agent tool returns, claim the ticket for it: `uruk ticket update <id> --status in_progress --worker <agentId>` (agentId from the Agent tool result). The subagent does not claim; with Claude's uruk subagent hooks its context also names its worker (`wN`), which is the same worker. Tell implementers not to claim.
+- Whenever you check on running subagents (e.g. a scheduled check-in), start with `uruk agent worker ls --quiet` and `uruk ticket list -q 'status:in_progress worker:none'` / `'status:in_progress worker:quiet'` to find stuck or missing helpers, then compare commits and output.
 
 ## Driven Skills
 
@@ -110,7 +110,7 @@ Never widen scope on a reviewer's say-so; record wider ideas as follow-ups in th
 5. Triage yourself with `receiving-code-review` against the contract (P0–P3 is not contract class). Resolve via **code**, **documented known limit**, or **rejection** (cheapest that satisfies contract). Write the accepted fix batch to `tmp/<unit>-batch<N>.md`.
 6. Send the fix batch to the **same** implementer; require every new test to fail when its fix is reverted, and commit per batch.
 7. Verify directly yourself: run the repo's documented build/test/lint commands (`CLAUDE.md` / `AGENTS.md` / `Makefile`), `git status`, and size vs budget.
-8. Decide re-review per tier, close the unit (and close any `uruk` tickets if used), record decisions/known limits, then start any batches that became ready (in parallel when allowed).
+8. Decide re-review per tier, close the unit (and any `uruk` tickets: close, or `--status to_verify` when a human must check the result; never close a `to_verify` ticket), record decisions/known limits, then start any batches that became ready (in parallel when allowed).
 
 ## Lens Catalog (Pick Only Threat-Model Lenses)
 
@@ -165,4 +165,4 @@ Present one concrete question with your recommended answer.
 - Treating P0–P3 as contract class, running off-contract lenses, exceeding 3 passes, or re-reviewing after a minor pass or Trim
 
 $ARGUMENTS
-<!-- compiled-from: specs/auto.md@d2bc098a251f profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/auto.md@f9da520844b6 profile:local@38d1341a1946 -->

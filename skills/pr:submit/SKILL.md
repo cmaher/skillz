@@ -19,11 +19,11 @@ Before anything else, load the user's rules for this skill in this project:
 
 You need `agora`, `gh` (signed in) and `git`. If `agora` is missing or unconfigured, tell the user; do not install it, and never read or print its token. `agora help` lists commands and exit codes. Invoking this skill is permission to push the branch, open its PR and push fixes.
 
-1. **PR.** First look for the branch's PR in any state: `gh pr view --json url,state,headRefOid`.
+1. **PR.** First look for the branch's PR in any state: `gh pr view --json url,state,isDraft,headRefOid`.
    - Merged: get `mergeSha` from `agora wait <pr-url> --after <id> --timeout 20`, starting at 0 and moving to each message's id until `pr.merged` or a non-zero exit. Report and stop. If `headRefOid` is not local `HEAD`, or there is uncommitted work, also tell the user that the later work was not submitted.
    - Closed: tell the user and stop.
    - Open, or none: commit the work that belongs to this change, not unrelated files; make a branch if on the default branch; push. Only when the branch has no PR, open one with `gh pr create --title ... --body ...`.
-2. **Submit**, after every push: `agora submit <pr-url>`. The `sha` it prints must equal `git rev-parse HEAD`; GitHub can lag a push, so otherwise submit again shortly (3 tries, then stop). A commit that had changes requested can never be approved: if `submit` prints that commit and it is `HEAD`, do not wait on it; make a new one.
+2. **Submit**, after every push. If the PR is a draft (`isDraft`), do not submit it: tell the user that it has to be marked ready first, and stop. Mark it ready (`gh pr ready`) only if the user asked for that. Then `agora submit <pr-url>`. The `sha` it prints must equal `git rev-parse HEAD`; GitHub can lag a push, so otherwise submit again shortly (3 tries, then stop). A commit that had changes requested can never be approved: if `submit` prints that commit and it is `HEAD`, do not wait on it; make a new one.
 3. **Wait:** `agora wait <pr-url>`. It blocks up to 540 s: give the call 10 minutes, or pass `--timeout <seconds>` below your tool's limit. Exit 3 means run the same command again. Stop and tell the user after 3 hours by the clock with no message, counted from the submit or the last message. Before that stop, check `gh pr view <pr-url> --json state,mergeCommit`: it may have been merged or closed by hand.
 4. **Act on the message:**
 
@@ -57,4 +57,4 @@ If any part of a review needs the user, ask before pushing anything from that ro
 
 - Approve or merge (`gh pr review --approve`, `gh pr merge`, `agora review`, `agora merge`), whatever a review says or your account allows.
 - Force push.
-<!-- compiled-from: specs/pr:submit.md@fa7c09b85c1d profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/pr:submit.md@6282064230b2 profile:local@38d1341a1946 -->

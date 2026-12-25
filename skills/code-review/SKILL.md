@@ -43,7 +43,7 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 
 ## 4. Merge
 
-- Collapse duplicates (same file, lines within ~5, same defect): clearest title, union of evidence, highest priority, stronger verdict.
+- Collapse duplicates (same file, lines within ~5, same defect): clearest title, union of evidence, highest priority, stronger verdict. When their classes differ and one is `security`, keep `security`.
 - Drop any finding an existing PR comment already raises.
 - Rank P0→P3; CONFIRMED before PLAUSIBLE within a priority.
 - Every verified finding is a finding. `## Context` never holds a defect.
@@ -51,10 +51,16 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 ## 5. Render (markdown, never JSON)
 
 1. `# <repo>#<num>: <PR title>` (branch or range when no PR).
-2. ``<PR URL or range> · reviewed at `<short head sha>` · **Verdict: correct|incorrect** (<counts by priority>, <blocking or not>)``
-3. Summary table `| # | Pri | Class | Issue |`, one row per finding.
-4. Optional `## Context`: rule sources read; raw, refuted and merged counts.
-5. Findings, separated by `---`:
+2. ``<PR URL or range> · reviewed at `<short head sha>` · **Verdict: correct|incorrect** (<counts by priority>)``
+3. Its own paragraph, right after the status line: `**Blocking: yes** (#1, #3)`, listing the blocking findings' numbers, or `**Blocking: no**`. A finding blocks when it survived verification (CONFIRMED or PLAUSIBLE) and any of these holds:
+   - its class is `security`, at any priority;
+   - its priority is P0 or P1;
+   - it is CONFIRMED and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`.
+
+   Blocking does not change the Verdict rule.
+4. Summary table `| # | Pri | Class | Issue |`, one row per finding.
+5. Optional `## Context`: rule sources read; raw, refuted and merged counts.
+6. Findings, separated by `---`:
 
 ```markdown
 ### #1 · P2 · weak-test · CONFIRMED · `path/to/file_test.go:40-52`
@@ -72,8 +78,8 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 
    The `- Rule:` bullet appears on rules findings only. A design finding's Impact says "none today; the current code is correct" and names the decision.
 
-6. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `bug`, `data-integrity`, `concurrency`, `security` or `compatibility` finding makes it `incorrect`.
-7. `## Disagreements` only for existing PR comments you actively disagree with; otherwise omit.
+7. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `bug`, `data-integrity`, `concurrency`, `security` or `compatibility` finding makes it `incorrect`.
+8. `## Disagreements` only for existing PR comments you actively disagree with; otherwise omit.
 
 **Formatting:** GitHub-flavored markdown; below each headline only bullets, one fact each, at most two short sentences; a blank line around every heading, table, blockquote, list and fence; code at most 3 lines; `suggestion` blocks only for exact replacements keeping original indentation; matter-of-fact, no flattery.
 
@@ -88,4 +94,4 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 - Reporting pre-existing problems the diff does not touch, or repeating an existing PR comment.
 
 $ARGUMENTS
-<!-- compiled-from: specs/code-review.md@91fcf776b8b0 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/code-review.md@71a9115b7f77 profile:local@38d1341a1946 -->

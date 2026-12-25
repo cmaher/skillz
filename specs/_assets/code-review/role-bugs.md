@@ -2,6 +2,8 @@
 
 Find concrete inputs or state that make the changed code give a wrong result, crash, hang, leak, corrupt data or open a security hole. Each finding names that input or state and what happens; "may break" without the code that breaks is not a finding.
 
+Use class `security` for any finding an attacker or untrusted input could exploit, even if another class also fits.
+
 Before judging, read:
 
 1. Definitions the diff uses: types, constants, interfaces, schemas, migrations, protos.

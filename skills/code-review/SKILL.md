@@ -35,13 +35,15 @@ Before anything else, load the user's rules for this skill in this project:
 
 Dispatch `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`) and `design` (`role-design.md`) at once. Each prompt gives the absolute paths of the packet, `reviewer.md` and its role file, and nothing else varies. Never tell a reviewer to find rules itself.
 
+**Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
+
 ## 3. Verify (one sub-agent per finding, parallel)
 
 Give each the packet path, `verifier.md` and one finding. It tries to disprove it against the code. Drop REFUTED; keep CONFIRMED or PLAUSIBLE and any corrected priority.
 
 **No sub-agents available:** run each role, then each verification, yourself as separate passes, reading only that pass's file and the packet.
 
-**Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`.
+**Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`, with any blocking findings listed first: `**Blocking: yes** (#1, #3; review incomplete: <what failed>)`.
 
 ## 4. Merge
 
@@ -60,7 +62,7 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
    - its priority is P0 or P1;
    - it is CONFIRMED and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`.
 
-   An incomplete review (step 3) is never `no`: write `**Blocking: yes** (review incomplete: <what failed>)`.
+   An incomplete review (step 3) is never `no`: write the line as step 3 says.
 
    Blocking does not change the Verdict rule.
 4. Summary table `| # | Pri | Class | Issue |`, one row per finding.
@@ -99,4 +101,4 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 - Reporting pre-existing problems the diff does not touch, or repeating an existing PR comment.
 
 $ARGUMENTS
-<!-- compiled-from: specs/code-review.md@f8a102f6a57f profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/code-review.md@71e501d01522 profile:local@38d1341a1946 -->

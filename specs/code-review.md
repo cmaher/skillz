@@ -20,11 +20,12 @@
     - The project rules files loaded in this skill's `## Project rules` section (each under its own path).
   - Write one packet file in a fresh temp dir outside the repo: `## Target`, `## Intent`, `## Changed files`, `## Rules` (each source under `### <path>`), `## Existing PR comments`, `## Diff`. Paste rules in full; never summarize them.
 - **Step 2 — Four role reviewers, in parallel, one sub-agent each:** `bugs`, `rules`, `tests`, `design`. Each prompt gives the absolute paths of the packet, `reviewer.md`, and that role's file. Never tell a reviewer to find rules itself; never vary the shared instructions.
+  - **Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
   - Roles and files: `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`), `design` (`role-design.md`).
 - **Step 3 — Verify:** one separate sub-agent per finding, in parallel, given the packet path, `verifier.md` and the finding. It tries to disprove the finding against the code. Drop REFUTED; keep the verdict (CONFIRMED or PLAUSIBLE) and any corrected priority.
 - **No sub-agents available:** run each role, then each verification, yourself as separate passes, reading only that pass's file and the packet.
 - **Step 4 — Merge:** first, before Blocking is worked out, relabel as `security` any surviving finding that an attacker or untrusted input could exploit. Then collapse duplicates (same file, lines within ~5, same defect): keep the clearest title, union evidence, take the highest priority and the stronger verdict; when their classes differ and one is `security`, keep `security`. Drop any an existing PR comment raises. Rank P0→P3, CONFIRMED before PLAUSIBLE within a priority.
-- **Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`.
+- **Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`, with any blocking findings listed first: `**Blocking: yes** (#1, #3; review incomplete: <what failed>)`.
 - **Context is never for defects:** every verified finding is reported as a finding; `## Context` holds only non-findings.
 - **Step 5 — Render (markdown, never JSON):**
   1. Title `# <repo>#<num>: <PR title>` (branch or range when no PR).

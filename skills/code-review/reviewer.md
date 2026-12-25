@@ -32,3 +32,5 @@ One block per finding, or the single line `NO FINDINGS`:
 Priorities: P0 drop everything, P1 urgent, P2 normal, P3 nice to have.
 
 Classes: `bug`, `data-integrity`, `concurrency`, `security`, `compatibility`, `error-handling`, `missing-validation`, `performance`, `design`, `inconsistency`, `duplicate-code`, `potential-duplicate`, `dead-code`, `simplification`, `missing-test`, `weak-test`, `redundant-test`, `stale-doc`, `comment`, `todo`, `rule`.
+
+Use class `security` for any finding an attacker or untrusted input could exploit, even if another class also fits and even where a role file says to use the most specific class.

@@ -23,7 +23,8 @@
   - Roles and files: `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`), `design` (`role-design.md`).
 - **Step 3 — Verify:** one separate sub-agent per finding, in parallel, given the packet path, `verifier.md` and the finding. It tries to disprove the finding against the code. Drop REFUTED; keep the verdict (CONFIRMED or PLAUSIBLE) and any corrected priority.
 - **No sub-agents available:** run each role, then each verification, yourself as separate passes, reading only that pass's file and the packet.
-- **Step 4 — Merge:** collapse duplicates (same file, lines within ~5, same defect): keep the clearest title, union evidence, take the highest priority and the stronger verdict; when their classes differ and one is `security`, keep `security`. Drop any an existing PR comment raises. Rank P0→P3, CONFIRMED before PLAUSIBLE within a priority.
+- **Step 4 — Merge:** first, before Blocking is worked out, relabel as `security` any surviving finding that an attacker or untrusted input could exploit. Then collapse duplicates (same file, lines within ~5, same defect): keep the clearest title, union evidence, take the highest priority and the stronger verdict; when their classes differ and one is `security`, keep `security`. Drop any an existing PR comment raises. Rank P0→P3, CONFIRMED before PLAUSIBLE within a priority.
+- **Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`.
 - **Context is never for defects:** every verified finding is reported as a finding; `## Context` holds only non-findings.
 - **Step 5 — Render (markdown, never JSON):**
   1. Title `# <repo>#<num>: <PR title>` (branch or range when no PR).

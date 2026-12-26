@@ -52,7 +52,9 @@ Name the skill explicitly in every subagent prompt ("Invoke the `implement` skil
 | Triage reviewer findings | `receiving-code-review` | You |
 | End-of-run cut pass | `trim` | Reviewer subagent |
 
-Tell implementer subagents: *"work directly without dispatching nested subagents; do not push; if blocked return `BLOCKED: <reason>` instead of asking the user."* Override `receiving-code-review`'s "discuss with human" — decide against the contract and record why.
+Tell implementer subagents: *"work directly without dispatching nested subagents; do not push; if blocked return `BLOCKED: <reason>` instead of asking the user."* Tell every subagent, implementers and reviewers: *"give every test, probe, mutant, and server you run a time limit that kills it and its child processes from outside, since a runaway loop never reaches its own timeout; before you report, stop everything you started and list anything still running, with its PID and why."*
+
+Override `receiving-code-review`'s "discuss with human" — decide against the contract and record why.
 
 ## Model Per Subagent
 
@@ -112,6 +114,27 @@ Never widen scope on a reviewer's say-so; record wider ideas as follow-ups in th
 7. Verify directly yourself: run the repo's documented build/test/lint commands (`CLAUDE.md` / `AGENTS.md` / `Makefile`), `git status`, and size vs budget.
 8. Decide re-review per tier, close the unit (and any `uruk` tickets: close, or `--status to_verify` when a human must check the result; never close a `to_verify` ticket), record decisions/known limits, then start any batches that became ready (in parallel when allowed).
 
+## Hourly Check-In
+
+When you dispatch the first subagent, schedule a recurring hourly wake-up with your agent's own scheduler, and cancel it when the run ends or stops. With no scheduler, cap each wait at an hour and check in then. Completion notices do not replace this: a hung subagent never sends one.
+
+At each check-in:
+
+1. **Subagents:** for each one running, compare its commits, changed files, and latest output with the last check-in. A long job that is still producing output is not stuck.
+2. **Processes:** list long-running or CPU-heavy processes, including orphans (parent PID 1) left by finished subagents.
+3. **Fix what you find, without asking:**
+
+| Found | Action |
+| --- | --- |
+| Subagent with no progress | Message it with what looks wrong and the next step |
+| Still no progress at the next check-in | Stop it; send the remaining work to a fresh subagent, starting from its commits and changed files |
+| Runaway or leftover process this run started | Stop it, then fix the cause (add the missing time limit) |
+| Runaway process this run did not start | Leave it running; report it to the user in chat |
+
+A process belongs to this run only when its command line, working directory, or files tie it to this run. Re-check the PID right before stopping it, and stop it by PID, never by name pattern.
+
+Log each check-in in one line and carry on; do not message the user when all is well.
+
 ## Lens Catalog (Pick Only Threat-Model Lenses)
 
 | Lens | Focus |
@@ -141,7 +164,8 @@ Run **once** after the last unit closes (never per unit):
 1. Reviewer subagent invokes `trim` (report-only, no `apply`) on `<run-base>..HEAD` with all unit contracts.
 2. Triage findings → send accepted cuts to the most recent implementer (or a fresh implementer).
 3. Verify directly with project build/test/lint commands and commit. Trim never triggers another review pass.
-4. Present the final report in chat: units completed, review tiers/passes, decisions made, review caps hit, follow-ups, and known limits.
+4. Stop any processes the run left behind and cancel the hourly wake-up.
+5. Present the final report in chat: units completed, review tiers/passes, decisions made, review caps hit, follow-ups, and known limits.
 
 ## Hard Stops (The Only Ones)
 
@@ -157,12 +181,14 @@ Present one concrete question with your recommended answer.
 - Implementing or reviewing inline instead of dispatching subagents
 - Paraphrasing a skill into a subagent prompt instead of naming it
 - Running every subagent on the session's model by default
-- Running several reviewers (`N > 1`) on the same batch, or spawning a fresh implementer for fixes
+- Running several reviewers (`N > 1`) on the same batch, or spawning a fresh implementer for fixes when the current one is not stuck
 - Running batches in parallel when their owned paths overlap or one depends on the other, or sharing a fix batch between parallel implementers
 - Running independent, disjoint, ready batches one at a time
+- Waiting on subagents for over an hour without a check-in
+- Ending the run with its processes still running, or killing a process not tied to it
 - Trusting subagent test claims without running verification yourself
 - Closing a `to_verify` ticket, or closing a unit that still needs a human check
 - Treating P0–P3 as contract class, running off-contract lenses, exceeding 3 passes, or re-reviewing after a minor pass or Trim
 
 $ARGUMENTS
-<!-- compiled-from: specs/auto.md@f9da520844b6 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/auto.md@21440e9f9d6b profile:local@38d1341a1946 -->

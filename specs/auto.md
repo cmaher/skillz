@@ -34,6 +34,13 @@
   6. Send fix batch to the SAME implementer; require every new test to fail when its fix is reverted; commit per batch.
   7. Verify directly yourself (tests/lint/`git status`/size budget — subagent claims are not evidence).
   8. Decide re-review per tier, close the unit (and any `uruk` tickets: close, or `--status to_verify` when a human must check the result; never close a `to_verify` ticket), then start any batches that became ready (in parallel when the rules above allow).
+- **Process limits (tell every subagent, implementers and reviewers):** give every test, probe, mutant, and server a time limit that kills it and its child processes from outside (a runaway loop never reaches its own timeout); before reporting, stop everything it started and list anything still running, with PID and why.
+- **Hourly check-in (while any subagent is running):**
+  - When the first subagent is dispatched, schedule a recurring hourly wake-up with the agent's own scheduler; cancel it when the run ends or stops. With no scheduler, cap each wait at an hour and check in then. Completion notices do not replace it: a hung subagent never sends one.
+  - Each check-in: (1) for each running subagent, compare commits, changed files, and latest output with the last check-in; (2) list long-running or CPU-heavy processes, including orphans (parent PID 1) left by finished subagents.
+  - Fix what is found, without asking: message a stuck subagent with what looks wrong and the next step; if it has still made no progress at the next check-in, stop it and send the remaining work to a fresh one, starting from its commits and changed files. Stop runaway or leftover processes this run started, then fix the cause (add the missing time limit).
+  - Ownership before killing: stop a process only when its command line, working directory, or files tie it to this run; re-check the PID right before, and stop it by PID, never by name pattern. Report anyone else's to the user in chat and leave it running.
+  - A long job that is still producing output is not stuck. Log each check-in in one line and carry on; do not message the user when all is well.
 - **Lens catalog (choose only lenses matching the threat model):**
   - `Contract conformance`, `Protocol / crypto / parsing`, `Integration / misuse`, `Mutation testing` (reviewer's own mutants), `Real dependency / real browser`, `Availability / DoS` (only if in threat model), `Fresh read`.
 - **Automatic scope-drift course corrections (decide, record, continue — do not stop):**
@@ -46,6 +53,7 @@
 - **End-of-run Trim pass (once per run, never per unit):**
   - Record `<run-base>` (`git rev-parse HEAD`) before unit 1.
   - After last unit closes, run reviewer subagent invoking `trim` (report-only) on `<run-base>..HEAD` with all contracts → triage → apply accepted cuts via implementer → verify & commit. Trim never triggers another review pass.
+  - Before the final report, stop any processes the run left behind and cancel the hourly wake-up.
 - **Hard stops (the ONLY valid reasons to interrupt/stop early):**
   - Unauthorized irreversible/destructive action on data or shared state (never local commits/tests).
   - Missing credentials/access/infra with no other unblocked work remaining.
@@ -69,7 +77,8 @@
 - Never run every subagent on the session's model by default.
 - Never run parallel reviewers (`N > 1`) on the same batch (false agreement, shared blind spots); one reviewer per batch, though different batches may be reviewed concurrently.
 - Never run batches in parallel when their owned paths overlap or one depends on the other; never let parallel implementers share a fix batch.
-- Never spawn a fresh implementer for fix batches when the batch's implementer can be messaged.
+- Never spawn a fresh implementer for fix batches when the batch's implementer can be messaged and is not stuck.
 - Never close a `to_verify` ticket or a unit that still needs a human check.
+- Never wait on subagents for over an hour without a check-in; never end a run with its processes still running; never kill a process not tied to this run.
 - Never trust subagent test claims without verifying directly; never skip writing fix batches to disk.
 - Never treat severity (P0–P3) as contract class, never run lenses outside the threat model, never re-review after a minor pass or after Trim, never exceed 3 review passes.

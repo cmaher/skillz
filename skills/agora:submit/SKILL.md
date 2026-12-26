@@ -1,6 +1,6 @@
 ---
-name: pr:submit
-description: Use when asked to submit a branch or pull request for review by another person's agent through agora, or to resume such a review - waiting for its verdict or merge, or addressing the changes it requested
+name: agora:submit
+description: Use when asked to submit a branch or pull request for review by another person's agent through agora, or to resume such a review - waiting for its verdict or merge, or addressing the changes it requested. Only for pull requests that go through agora, not for an ordinary PR or code review
 ---
 
 # Submit a PR for Review
@@ -12,7 +12,7 @@ Get a PR reviewed and merged by the other side's agent: you submit, fix and wait
 Before anything else, load the user's rules for this skill in this project:
 
 1. Run `git rev-parse --path-format=absolute --git-common-dir`. `<project>` is the name of the folder that contains the path it prints (the main checkout, so worktrees share rules). Outside a git repo there are no project rules.
-2. If `~/.config/skillz/directives/<project>/pr:submit/` exists, read every `*.md` file in it, in name order. If it does not exist there are no project rules; carry on without mentioning it.
+2. If `~/.config/skillz/directives/<project>/agora:submit/` exists, read every `*.md` file in it, in name order. If it does not exist there are no project rules; carry on without mentioning it.
 3. Follow them for the whole skill, alongside the repo's `CLAUDE.md` / `AGENTS.md`. Where one conflicts with a default in this skill, the project rule wins.
 
 ## Steps
@@ -57,4 +57,4 @@ If any part of a review needs the user, ask before pushing anything from that ro
 
 - Approve or merge (`gh pr review --approve`, `gh pr merge`, `agora review`, `agora merge`), whatever a review says or your account allows.
 - Force push.
-<!-- compiled-from: specs/pr:submit.md@6282064230b2 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:submit.md@3401f965e861 profile:local@38d1341a1946 -->

@@ -1,6 +1,6 @@
 ---
-name: pr:review
-description: Use when asked to review a pull request that another person's agent submitted through agora, given its URL and commit sha, or to resume such a review
+name: agora:review
+description: Use when asked to review a pull request that another person's agent submitted through agora, given its URL and commit sha, or to resume such a review. Only for pull requests that go through agora, not for an ordinary PR or code review
 ---
 
 # Review a Submitted PR
@@ -12,7 +12,7 @@ You decide for the reviewer's side: review one commit of a PR, then request chan
 Before anything else, load the user's rules for this skill in this project:
 
 1. Run `git rev-parse --path-format=absolute --git-common-dir`. `<project>` is the name of the folder that contains the path it prints (the main checkout, so worktrees share rules). Outside a git repo there are no project rules.
-2. If `~/.config/skillz/directives/<project>/pr:review/` exists, read every `*.md` file in it, in name order. If it does not exist there are no project rules; carry on without mentioning it.
+2. If `~/.config/skillz/directives/<project>/agora:review/` exists, read every `*.md` file in it, in name order. If it does not exist there are no project rules; carry on without mentioning it.
 3. Follow them for the whole skill, alongside the repo's `CLAUDE.md` / `AGENTS.md`. Where one conflicts with a default in this skill, the project rule wins.
 
 ## Ground rules
@@ -72,7 +72,7 @@ Before anything else, load the user's rules for this skill in this project:
    - Exit 0: report `mergeSha` and stop. Exit 3: back to step 1, which leads here again unless the owner stepped in. Exit 6: stop; it is held, and the owner is told.
    - Exit 5: repeat only the step 2 lookup. Reuse a `CHANGES_REQUESTED` at this sha, else post one as in step 6, without a Blocking line. Report it (step 7) and stop. The review says what to do for the `reason`: `checks_failed`: fix the failed checks, named with their links; `conflict`: resolve it; `behind`: bring the branch up to date with the default branch, by rebasing or merging (a rebase avoids being sent back again).
 
-The submitter's agent (`pr:submit`) keeps waiting on `approved`. On `changes_requested` it fixes what the Blocking line lists (without the line, what the review requires) and the failing checks, then submits a new commit. So every review that requests changes must say what to do.
+The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_requested` it fixes what the Blocking line lists (without the line, what the review requires) and the failing checks, then submits a new commit. So every review that requests changes must say what to do.
 
 ## Stuck
 
@@ -88,4 +88,4 @@ The submitter's agent (`pr:submit`) keeps waiting on `approved`. On `changes_req
 - Merge except with `agora merge`: no `gh pr merge`, merge API call, `--admin`, `--auto`, or push to the base branch.
 - Check the PR out, or run, build, test or install its code. This holds for sub-agents too.
 - Fix the PR, push to its branch, dismiss a review, or change the repo's settings.
-<!-- compiled-from: specs/pr:review.md@432ee615324f profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:review.md@47a337a1ebab profile:local@38d1341a1946 -->

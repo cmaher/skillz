@@ -1,6 +1,6 @@
-# pr:submit
+# agora:submit
 
-- **Trigger:** Asked to submit a branch or pull request for review by another person's agent through `agora`, or to resume such a review (waiting for the verdict or the merge, addressing requested changes).
+- **Trigger:** Asked to submit a branch or pull request for review by another person's agent through `agora`, or to resume such a review (waiting for the verdict or the merge, addressing requested changes). Only for pull requests that go through agora, never for an ordinary PR or code review.
 
 ## Core
 - Needs `agora`, `gh` (signed in) and `git`. If `agora` is missing or unconfigured, tell the user; do not install it, and never read or print its token. `agora help` lists commands and exit codes.

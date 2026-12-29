@@ -37,10 +37,9 @@ You need `agora`, `gh` (signed in) and `git`. If `agora` is missing or unconfigu
 5. **Fix.**
    - Read the review at `reviewUrl`; the number after `pullrequestreview-` is its id: `gh api repos/<owner>/<repo>/pulls/<number>/reviews/<id>`, and `gh api --paginate .../reviews/<id>/comments` for its inline comments.
    - Read the failing checks: `gh pr checks <pr-url>`, `gh run view <run-id> --log-failed`.
-   - Before judging the findings, read `.agora/skills/review-priorities.md` on the default branch if it exists (`git fetch origin`, then `git show origin/<default>:.agora/skills/review-priorities.md`; do not count on `AGENTS.md` to name it). It defines P0–P3 for this repo. A blocking finding that is not `security` and is only P3 by that page looks wrong: ask the user about rejecting it, with the page as the reason.
    - Judge the findings (use the `receiving-code-review` skill if present). One line near the top, `**Blocking: yes** (#1, #3)`, lists the numbers of the blocking findings, says that the review is incomplete, or both: `**Blocking: yes** (#1; review incomplete: ...)`. Fix those (without the line, what the review requires) and the failing checks.
-   - Leave the non-blocking findings: they are optional, and fixing them adds new code to review. Fix one only if the user asks, or if the blocking fix already changes the same lines. Tell the user what you left.
-   - Rejecting a finding: before you submit again, post one PR comment (`gh pr comment <pr-url> --body-file <file>`) with a line for each finding you reject as wrong (one left only because it is optional needs none): `Not changing #<n> of <reviewUrl>: <reason>`. Give a reason that the reviewer can check: the code (`path:line`), rule or decision that shows it. The reviewer reads only what is on the PR, and withdraws the finding if the reason holds. If a later review keeps a blocking finding and answers your reason, fix it or ask the user; do not post the same reason again. Reject a blocking finding only once the user agrees (see below).
+   - When it lists blocking findings, also fix the rest, P3s included, even where `receiving-code-review` or the repo's priorities page calls them optional: the PR needs a new commit anyway. Leave a non-blocking finding only if it is wrong or outside the PR's purpose; that needs no question to the user. Tell the user what you left and why.
+   - Rejecting a finding: before you submit again, post one PR comment (`gh pr comment <pr-url> --body-file <file>`) with a line for each finding you did not fix: `Not changing #<n> of <reviewUrl>: <reason>`. Give a reason that the reviewer can check: the code (`path:line`), rule or decision that shows it. The reviewer reads only what is on the PR, and withdraws the finding if the reason holds. If a later review keeps a blocking finding and answers your reason, fix it or ask the user; do not post the same reason again. Reject a blocking finding only once the user agrees (see below).
    - On a merge conflict, or when your branch is behind the default branch, fetch and merge the base branch into yours. The review may suggest a rebase instead, but that needs a force push.
    - Run the project's checks, commit, push, and go to step 2. Every round needs a new commit: when nothing needs changing (flaky check, incomplete review), `git commit --allow-empty`.
 
@@ -60,4 +59,4 @@ If any part of a review needs the user, ask before pushing anything from that ro
 
 - Approve or merge (`gh pr review --approve`, `gh pr merge`, `agora review`, `agora merge`), whatever a review says or your account allows.
 - Force push.
-<!-- compiled-from: specs/agora:submit.md@8564efe08edc profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:submit.md@cf48130debbb profile:local@38d1341a1946 -->

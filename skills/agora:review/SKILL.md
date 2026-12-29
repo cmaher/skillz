@@ -103,7 +103,7 @@ Before anything else, load the user's rules for this skill in this project:
    - Exit 0: report `mergeSha` and stop. Exit 3: back to step 1, which leads here again unless the owner stepped in. Exit 6: stop; it is held, and the owner is told.
    - Exit 5: repeat only the step 2 lookup. Reuse a `CHANGES_REQUESTED` at this sha, else post one as in step 7, without a Blocking line. Report it (step 8) and stop. The review says what to do for the `reason`: `checks_failed`: fix the failed checks, named with their links; `conflict`: resolve it; `behind`: bring the branch up to date with the default branch, by rebasing or merging (a rebase avoids being sent back again).
 
-The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_requested` it fixes what the Blocking line lists (without the line, what the review requires) and the failing checks, leaves the non-blocking findings, or rejects a finding in a PR comment with its reason, then submits a new commit. So every review that requests changes must say what to do.
+The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_requested` it fixes what the Blocking line lists (without the line, what the review requires) and the failing checks, fixes the non-blocking findings too when it lists any, or rejects a finding in a PR comment with its reason, then submits a new commit. So every review that requests changes must say what to do.
 
 ## Stuck
 
@@ -119,4 +119,4 @@ The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_
 - Merge except with `agora merge`: no `gh pr merge`, merge API call, `--admin`, `--auto`, or push to the base branch.
 - Check the PR out, or run, build, test or install its code. This holds for sub-agents too.
 - Fix the PR, push to its branch, dismiss a review, or change the repo's settings.
-<!-- compiled-from: specs/agora:review.md@9882b17a888a profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:review.md@4a4e53e4b898 profile:local@38d1341a1946 -->

@@ -19,7 +19,7 @@
     - `docs/standards/` pages, and files named by `@path` imports, that the files above name (one level).
     - The project rules files loaded in this skill's `## Project rules` section (each under its own path).
   - Priority definitions: `.agora/skills/review-priorities.md` in full, read at the tip of `origin`'s default branch after a fetch, never at the head SHA (a change must not set its own priorities) or the merge base (older branches would miss it). Only when that branch has no such file, or the repo has no `origin`, the defaults: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. A failed lookup is not "no file".
-  - Write one packet file in a fresh temp dir outside the repo: `## Target`, `## Intent`, `## Changed files`, `## Priorities` (the definitions), `## Rules` (each source under `### <path>`), `## Existing PR comments`, `## Diff`. Paste rules in full; never summarize them.
+  - Write one packet file in a fresh temp dir outside the repo: `## Target`, `## Intent`, `## Changed files`, `## Priorities` (that page in full, or the defaults), `## Rules` (each source under `### <path>`), `## Existing PR comments`, `## Diff`. Paste rules in full; never summarize them.
 - **Step 2 — Four role reviewers, in parallel, one sub-agent each:** `bugs`, `rules`, `tests`, `design`. Each prompt gives the absolute paths of the packet, `reviewer.md`, and that role's file. Never tell a reviewer to find rules itself; never vary the shared instructions.
   - **Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
   - Roles and files: `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`), `design` (`role-design.md`).

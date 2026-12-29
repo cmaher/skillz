@@ -30,7 +30,7 @@ Before anything else, load the user's rules for this skill in this project:
    - `docs/standards/` pages and `@path` imports that those files name (one level).
    - The project rules files loaded in **Project rules** above, each under its own path.
 6. **Priority definitions:** after `git fetch origin`, `.agora/skills/review-priorities.md` in full at the tip of `origin`'s default branch (`git show origin/<default>:.agora/skills/review-priorities.md`). Never read it at the head SHA, where a change could set its own priorities, or at the merge base, where older branches miss it. Only when that branch has no such file, or the repo has no `origin`, use the defaults: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. A failed lookup is not "no file".
-7. **Packet:** write one file in a fresh temp dir outside the repo with `## Target`, `## Intent`, `## Changed files`, `## Priorities` (the definitions), `## Rules` (each source under `### <path>`, pasted in full, never summarized), `## Existing PR comments`, `## Diff`.
+7. **Packet:** write one file in a fresh temp dir outside the repo with `## Target`, `## Intent`, `## Changed files`, `## Priorities` (that page in full, or the defaults), `## Rules` (each source under `### <path>`, pasted in full, never summarized), `## Existing PR comments`, `## Diff`.
 
 ## 2. Role reviewers (parallel, one sub-agent each)
 
@@ -108,4 +108,4 @@ Give each the packet path, `verifier.md` and its findings. It tries to disprove 
 - Reporting pre-existing problems the diff does not touch, or repeating an existing PR comment.
 
 $ARGUMENTS
-<!-- compiled-from: specs/code-review.md@d3bd334e60b5 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/code-review.md@e6b57aafad8e profile:local@38d1341a1946 -->

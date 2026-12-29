@@ -64,7 +64,7 @@ Before anything else, load the user's rules for this skill in this project:
    else git show "refs/remotes/origin/${base}:.agora/skills/review-priorities.md"; fi
    ```
 
-   They define P0–P3 for every priority you set or change in steps 5 and 6. `no_file`: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. `failed`: run it again, 3 tries, then Stuck.
+   They define P0–P3 for every priority you set or change in steps 5 and 6. What the page says is not a finding is withdrawn, unless it is `security`: also one from an earlier review, listed under `## Withdrawn` with the page as the reason. `no_file`: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. `failed`: run it again, 3 tries, then Stuck.
 4. **Review.** Pick the range:
    - The first time: `<merge-base>..<sha>`.
    - After that, only what is new. From step 2, take the newest review of yours at another commit that has a `**Blocking:` line without `review incomplete`, and ask for a follow-up review of `<its commit_id>..<sha>`, naming the files that the PR changes (`git diff --name-only <merge-base> <sha>`). If that commit is missing, `git fetch origin <its commit_id>`; if that fails, use the full range. Do not go over code again that an earlier review covered.
@@ -123,4 +123,4 @@ The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_
 - Merge except with `agora merge`: no `gh pr merge`, merge API call, `--admin`, `--auto`, or push to the base branch.
 - Check the PR out, or run, build, test or install its code. This holds for sub-agents too.
 - Fix the PR, push to its branch, dismiss a review, or change the repo's settings.
-<!-- compiled-from: specs/agora:review.md@3bd553e5f162 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:review.md@2e73641d6af7 profile:local@38d1341a1946 -->

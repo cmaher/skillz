@@ -9,7 +9,7 @@ Check:
 3. Rules finding: the quote appears verbatim in the named source in the packet, and the rule covers that file and code.
 4. The priority fits the impact, by the definitions in the packet's `## Priorities` section. Correct it if not.
 
-5. The harm is the change's doing. Refute a finding whose only harm comes from the user's own choice to do something plainly risky, unless it is `security`.
+5. The packet's `## Priorities` section may say what is not a finding. Refute what it rules out, unless it is `security`.
 6. It happens in normal use. When a P2 needs an unusual setup, make it P3. When you cannot tell whether normal use reaches it, the verdict is PLAUSIBLE.
 
 Return exactly this, once per finding:

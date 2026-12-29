@@ -5,7 +5,7 @@ description: Use when reviewing a proposed code change, pull request, branch, or
 
 # Code Review
 
-You orchestrate; you do not review alone. Run every step in order: **gather → four role reviewers in parallel → one verifier per finding → merge → render.** There is no parallel-count `N` option; ignore a bare count in the arguments.
+You orchestrate; you do not review alone. Run every step in order: **gather → four role reviewers in parallel → verifiers in batches → merge → render.** There is no parallel-count `N` option; ignore a bare count in the arguments.
 
 Files beside this skill: `reviewer.md` (shared reviewer contract and finding format), `role-bugs.md`, `role-rules.md`, `role-tests.md`, `role-design.md`, `verifier.md`.
 
@@ -38,11 +38,15 @@ Dispatch `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-test
 
 **Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
 
-## 3. Verify (one sub-agent per finding, parallel)
+**Follow-up review:** when the caller asks for one (it has already reviewed the change up to `<base>`), use one reviewer instead of four, given `reviewer.md` and all four role files. Leave files that the caller's change does not touch out of the packet. Report only what the new commits introduce; do not go over the rest of the change again. An empty diff needs no reviewer and no verifier: it has no findings.
 
-Give each the packet path, `verifier.md` and one finding. It tries to disprove it against the code. Drop REFUTED; keep CONFIRMED or PLAUSIBLE and any corrected priority.
+## 3. Verify (at most three sub-agents, parallel)
 
-**No sub-agents available:** run each role, then each verification, yourself as separate passes, reading only that pass's file and the packet.
+Merge duplicate findings first, then split the rest between at most three sub-agents, findings in the same files together: one for up to 8 findings, two for up to 16, else three. Never one per finding.
+
+Give each the packet path, `verifier.md` and its findings. It tries to disprove each one against the code and returns a verdict for every one. Drop REFUTED; keep CONFIRMED or PLAUSIBLE and any corrected priority.
+
+**No sub-agents available:** run each role, then the verification, yourself as separate passes, reading only that pass's file and the packet.
 
 **Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`, with any blocking findings listed first: `**Blocking: yes** (#1, #3; review incomplete: <what failed>)`.
 
@@ -104,4 +108,4 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 - Reporting pre-existing problems the diff does not touch, or repeating an existing PR comment.
 
 $ARGUMENTS
-<!-- compiled-from: specs/code-review.md@ee385c117638 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/code-review.md@d3bd334e60b5 profile:local@38d1341a1946 -->

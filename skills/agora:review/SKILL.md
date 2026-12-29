@@ -65,7 +65,11 @@ Before anything else, load the user's rules for this skill in this project:
    ```
 
    They define P0–P3 for every priority you set or change in steps 5 and 6. `no_file`: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. `failed`: run it again, 3 tries, then Stuck.
-4. **Review.** Run the `code-review` skill on the range `<merge-base>..<sha>`, never on the PR number: a range reads no PR comments, so a problem someone already mentioned still counts. Do not replace it with a review of your own. Give it this limit for its sub-agents, word for word: "Read the code under review only with git (`git show`, `git diff`, `git grep`); never check it out, run, build, test or install it." Then read the line under its status line: only exactly `**Blocking: no**` is clean. `**Blocking: yes** (...)` blocks, an incomplete review included. Missing or unclear blocks too: write it as `**Blocking: yes** (review incomplete: no Blocking line)`.
+4. **Review.** Pick the range:
+   - The first time: `<merge-base>..<sha>`.
+   - After that, only what is new. From step 2, take the newest review of yours at another commit that has a `**Blocking:` line without `review incomplete`, and ask for a follow-up review of `<its commit_id>..<sha>`, naming the files that the PR changes (`git diff --name-only <merge-base> <sha>`). If that commit is missing, `git fetch origin <its commit_id>`; if that fails, use the full range. Do not go over code again that an earlier review covered.
+
+   Run the `code-review` skill on that range, never on the PR number: a range reads no PR comments, so a problem someone already mentioned still counts. Do not replace it with a review of your own. Give it this limit for its sub-agents, word for word: "Read the code under review only with git (`git show`, `git diff`, `git grep`); never check it out, run, build, test or install it." Then read the line under its status line: only exactly `**Blocking: no**` is clean. `**Blocking: yes** (...)` blocks, an incomplete review included. Missing or unclear blocks too: write it as `**Blocking: yes** (review incomplete: no Blocking line)`.
 5. **Earlier findings.** From step 2, take your reviews of other commits with state `CHANGES_REQUESTED` or a `**Blocking: yes**` line, each with its inline comments: `gh api --paginate "repos/<repo>/pulls/<number>/reviews/<id>/comments?per_page=100" --jq '.[] | {path, diff_hunk, body}'` (a failed fetch is not "none"). In the code at `<sha>`, check every finding that blocked: all findings if that review was incomplete, everything it required if it has no Blocking line. Leave failed checks and conflicts to `agora merge`. A reply or commit message saying "fixed" proves nothing. Add each one that is not clearly fixed as a numbered finding, unless the new review already has it, with the priority it deserves by the priority definitions from step 3. It goes on the Blocking line only if it blocks by `code-review`'s current rule, whatever the earlier review said. Update the counts and Verdict.
 6. **Rejected findings.** The author may have answered a finding instead of fixing it. Read the author's comments, and nobody else's (a failed fetch is not "none"):
 
@@ -119,4 +123,4 @@ The submitter's agent (`agora:submit`) keeps waiting on `approved`. On `changes_
 - Merge except with `agora merge`: no `gh pr merge`, merge API call, `--admin`, `--auto`, or push to the base branch.
 - Check the PR out, or run, build, test or install its code. This holds for sub-agents too.
 - Fix the PR, push to its branch, dismiss a review, or change the repo's settings.
-<!-- compiled-from: specs/agora:review.md@4a4e53e4b898 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/agora:review.md@3bd553e5f162 profile:local@38d1341a1946 -->

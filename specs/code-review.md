@@ -4,8 +4,8 @@
 - **Assets:** `reviewer.md` `role-bugs.md` `role-rules.md` `role-tests.md` `role-design.md` `verifier.md`
 
 ## Core
-- **Pipeline (in order, never skipped):** gather → four role reviewers in parallel → one verifier per finding → merge → render. The orchestrator (you) gathers, dispatches, merges and renders; it does not review alone.
-- **No `N` option:** the four roles plus per-finding verification replace identical parallel passes. Ignore a bare count in the arguments.
+- **Pipeline (in order, never skipped):** gather → four role reviewers in parallel → verifiers in batches → merge → render. The orchestrator (you) gathers, dispatches, merges and renders; it does not review alone.
+- **No `N` option:** the four roles plus verification replace identical parallel passes. Ignore a bare count in the arguments.
 - **Step 1 — Gather (deterministic; before any reviewer runs):**
   - Resolve the target from the arguments: PR number or URL (`repotools pr <n>`, or `gh pr view` / `gh pr diff`); explicit range `<base>..<head>`; else the current branch against `origin`'s default branch after `git fetch origin` (base = merge base).
   - Record repo, base SHA, head SHA, PR URL (if any).
@@ -23,8 +23,9 @@
 - **Step 2 — Four role reviewers, in parallel, one sub-agent each:** `bugs`, `rules`, `tests`, `design`. Each prompt gives the absolute paths of the packet, `reviewer.md`, and that role's file. Never tell a reviewer to find rules itself; never vary the shared instructions.
   - **Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
   - Roles and files: `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`), `design` (`role-design.md`).
-- **Step 3 — Verify:** one separate sub-agent per finding, in parallel, given the packet path, `verifier.md` and the finding. It tries to disprove the finding against the code. Drop REFUTED; keep the verdict (CONFIRMED or PLAUSIBLE) and any corrected priority.
-- **No sub-agents available:** run each role, then each verification, yourself as separate passes, reading only that pass's file and the packet.
+  - **Follow-up review:** when the caller asks for one (it has already reviewed the change up to `<base>`), use one reviewer instead of four, given `reviewer.md` and all four role files. Leave files that the caller's change does not touch out of the packet. Report only what the new commits introduce; do not go over the rest of the change again. An empty diff needs no reviewer and no verifier: it has no findings.
+- **Step 3 — Verify:** Merge duplicate findings first, then split the rest between at most three sub-agents, findings in the same files together: one for up to 8 findings, two for up to 16, else three. Never one per finding. Run them in parallel, each given the packet path, `verifier.md` and its findings. It tries to disprove each finding against the code and returns a verdict for every one. Drop REFUTED; keep the verdict (CONFIRMED or PLAUSIBLE) and any corrected priority.
+- **No sub-agents available:** run each role, then the verification, yourself as separate passes, reading only that pass's file and the packet.
 - **Step 4 — Merge:** first, before Blocking is worked out, relabel as `security` any surviving finding that an attacker or untrusted input could exploit. Then collapse duplicates (same file, lines within ~5, same defect): keep the clearest title, union evidence, take the highest priority and the stronger verdict; when their classes differ and one is `security`, keep `security`. Drop any an existing PR comment raises. Rank P0→P3, CONFIRMED before PLAUSIBLE within a priority.
 - **Incomplete review:** A reviewer or verifier that returns nothing usable is run once more (`NO FINDINGS` is usable). If it still fails, the Blocking line is `**Blocking: yes** (review incomplete: <what failed>)`, with any blocking findings listed first: `**Blocking: yes** (#1, #3; review incomplete: <what failed>)`.
 - **Context is never for defects:** every verified finding is reported as a finding; `## Context` holds only non-findings.

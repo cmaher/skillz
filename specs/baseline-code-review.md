@@ -21,7 +21,7 @@
 - **Step 3 — Finding classes:** each finding gets exactly one class:
   - `bug`, `data-integrity`, `concurrency`, `security`, `compatibility`, `error-handling`, `missing-validation`, `performance`, `design`, `inconsistency`, `duplicate-code`, `potential-duplicate`, `dead-code`, `simplification`, `missing-test`, `weak-test`, `redundant-test`, `stale-doc`, `comment`, `todo`.
   - Only `bug`, `data-integrity`, `concurrency`, `security`, `compatibility` can make the verdict `incorrect`.
-  - Priorities: P0 drop everything, P1 urgent, P2 normal, P3 nice to have.
+  - Priorities: after `git fetch origin`, use the definitions in `.agora/skills/review-priorities.md` at the tip of `origin`'s default branch, never the change's own copy. Only when that branch has no such file, or the repo has no `origin`: P0 drop everything, P1 urgent, P2 normal, P3 nice to have.
 - **Step 4 — Formatting:**
   - Valid GitHub-flavored markdown.
   - No paragraphs: everything below the headline is bullets, one fact per bullet, at most two short sentences each.

@@ -29,7 +29,8 @@ Before anything else, load the user's rules for this skill in this project:
    - `.hoplites/reviewers/*.md` whose front-matter `paths` globs match a changed file (the body is the rule).
    - `docs/standards/` pages and `@path` imports that those files name (one level).
    - The project rules files loaded in **Project rules** above, each under its own path.
-6. **Packet:** write one file in a fresh temp dir outside the repo with `## Target`, `## Intent`, `## Changed files`, `## Rules` (each source under `### <path>`, pasted in full, never summarized), `## Existing PR comments`, `## Diff`.
+6. **Priority definitions:** after `git fetch origin`, `.agora/skills/review-priorities.md` in full at the tip of `origin`'s default branch (`git show origin/<default>:.agora/skills/review-priorities.md`). Never read it at the head SHA, where a change could set its own priorities, or at the merge base, where older branches miss it. Only when that branch has no such file, or the repo has no `origin`, use the defaults: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. A failed lookup is not "no file".
+7. **Packet:** write one file in a fresh temp dir outside the repo with `## Target`, `## Intent`, `## Changed files`, `## Priorities` (the definitions), `## Rules` (each source under `### <path>`, pasted in full, never summarized), `## Existing PR comments`, `## Diff`.
 
 ## 2. Role reviewers (parallel, one sub-agent each)
 
@@ -60,7 +61,9 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 3. Its own paragraph, right after the status line: `**Blocking: yes** (#1, #3)`, listing the blocking findings' numbers, or `**Blocking: no**`. A finding blocks when it survived verification (CONFIRMED or PLAUSIBLE) and any of these holds:
    - its class is `security`, at any priority;
    - its priority is P0 or P1;
-   - it is CONFIRMED and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`.
+   - it is CONFIRMED, its priority is P2 and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`.
+
+   A P3 finding of any class but `security` never blocks.
 
    An incomplete review (step 3) is never `no`: write the line as step 3 says.
 
@@ -85,7 +88,7 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 
    The `- Rule:` bullet appears on rules findings only. A design finding's Impact says "none today; the current code is correct" and names the decision.
 
-7. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `bug`, `data-integrity`, `concurrency`, `security` or `compatibility` finding makes it `incorrect`.
+7. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `security` finding, or a CONFIRMED P0–P2 `bug`, `data-integrity`, `concurrency` or `compatibility` finding, makes it `incorrect`.
 8. `## Disagreements` only for existing PR comments you actively disagree with; otherwise omit.
 
 **Formatting:** GitHub-flavored markdown; below each headline only bullets, one fact each, at most two short sentences; a blank line around every heading, table, blockquote, list and fence; code at most 3 lines; `suggestion` blocks only for exact replacements keeping original indentation; matter-of-fact, no flattery.
@@ -101,4 +104,4 @@ Give each the packet path, `verifier.md` and one finding. It tries to disprove i
 - Reporting pre-existing problems the diff does not touch, or repeating an existing PR comment.
 
 $ARGUMENTS
-<!-- compiled-from: specs/code-review.md@71e501d01522 profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/code-review.md@ee385c117638 profile:local@38d1341a1946 -->

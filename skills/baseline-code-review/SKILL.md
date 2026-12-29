@@ -46,7 +46,7 @@ Give each finding exactly one class:
 `bug`, `data-integrity`, `concurrency`, `security`, `compatibility`, `error-handling`, `missing-validation`, `performance`, `design`, `inconsistency`, `duplicate-code`, `potential-duplicate`, `dead-code`, `simplification`, `missing-test`, `weak-test`, `redundant-test`, `stale-doc`, `comment`, `todo`.
 
 - Only `bug`, `data-integrity`, `concurrency`, `security` and `compatibility` can make the verdict `incorrect`.
-- Priorities: P0 drop everything, P1 urgent, P2 normal, P3 nice to have.
+- Priorities: after `git fetch origin`, use the definitions in `.agora/skills/review-priorities.md` at the tip of `origin`'s default branch, never the change's own copy. Only when that branch has no such file, or the repo has no `origin`: P0 drop everything, P1 urgent, P2 normal, P3 nice to have.
 
 ### Formatting
 
@@ -88,4 +88,4 @@ Do not write a fix to the code, and do not post anything to GitHub.
 - Writing a fix to the code, or posting anything to GitHub.
 - Marking the verdict `incorrect` from a class other than the five blocking ones.
 
-<!-- compiled-from: specs/baseline-code-review.md@2ba01bad259e profile:local@38d1341a1946 -->
+<!-- compiled-from: specs/baseline-code-review.md@a540261a78aa profile:local@38d1341a1946 -->

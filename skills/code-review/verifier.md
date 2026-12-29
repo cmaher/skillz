@@ -7,7 +7,7 @@ Check:
 1. The location is a line the diff adds, changes or deletes, and the diff introduces the problem.
 2. The scenario happens: trace the input or state through the code. For a test finding, confirm the named regression would still pass.
 3. Rules finding: the quote appears verbatim in the named source in the packet, and the rule covers that file and code.
-4. The priority fits the impact.
+4. The priority fits the impact, by the definitions in the packet's `## Priorities` section. Correct it if not.
 
 Return exactly:
 

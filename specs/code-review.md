@@ -18,7 +18,8 @@
     - `.hoplites/reviewers/*.md` whose front-matter `paths` globs match a changed file (body text is the rule).
     - `docs/standards/` pages, and files named by `@path` imports, that the files above name (one level).
     - The project rules files loaded in this skill's `## Project rules` section (each under its own path).
-  - Write one packet file in a fresh temp dir outside the repo: `## Target`, `## Intent`, `## Changed files`, `## Rules` (each source under `### <path>`), `## Existing PR comments`, `## Diff`. Paste rules in full; never summarize them.
+  - Priority definitions: `.agora/skills/review-priorities.md` in full, read at the tip of `origin`'s default branch after a fetch, never at the head SHA (a change must not set its own priorities) or the merge base (older branches would miss it). Only when that branch has no such file, or the repo has no `origin`, the defaults: P0 drop everything, P1 urgent, P2 normal, P3 nice to have. A failed lookup is not "no file".
+  - Write one packet file in a fresh temp dir outside the repo: `## Target`, `## Intent`, `## Changed files`, `## Priorities` (the definitions), `## Rules` (each source under `### <path>`), `## Existing PR comments`, `## Diff`. Paste rules in full; never summarize them.
 - **Step 2 — Four role reviewers, in parallel, one sub-agent each:** `bugs`, `rules`, `tests`, `design`. Each prompt gives the absolute paths of the packet, `reviewer.md`, and that role's file. Never tell a reviewer to find rules itself; never vary the shared instructions.
   - **Caller's limits:** when the calling skill sets limits for sub-agents, add them word for word to every reviewer and verifier prompt. With no sub-agents, they bind you.
   - Roles and files: `bugs` (`role-bugs.md`), `rules` (`role-rules.md`), `tests` (`role-tests.md`), `design` (`role-design.md`).
@@ -30,11 +31,11 @@
 - **Step 5 — Render (markdown, never JSON):**
   1. Title `# <repo>#<num>: <PR title>` (branch or range when no PR).
   2. One line: ``<PR URL or range> · reviewed at `<short head sha>` · **Verdict: correct|incorrect** (<counts by priority>)``.
-  3. Its own paragraph, right after the status line: `**Blocking: yes** (#1, #3)`, listing the blocking findings' numbers, or `**Blocking: no**`. A finding blocks when it survived verification (CONFIRMED or PLAUSIBLE) and any of these holds: its class is `security`, at any priority; its priority is P0 or P1; it is CONFIRMED and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`. Blocking does not change the Verdict rule.
+  3. Its own paragraph, right after the status line: `**Blocking: yes** (#1, #3)`, listing the blocking findings' numbers, or `**Blocking: no**`. A finding blocks when it survived verification (CONFIRMED or PLAUSIBLE) and any of these holds: its class is `security`, at any priority; its priority is P0 or P1; it is CONFIRMED, its priority is P2 and its class is `bug`, `data-integrity`, `concurrency` or `compatibility`. A P3 finding of any class but `security` never blocks. Blocking does not change the Verdict rule.
   4. Summary table `| # | Pri | Class | Issue |`, one row per finding.
   5. Optional `## Context`: rule sources read; counts of raw, refuted, merged findings.
   6. Findings, separated by `---`: header ``### #N · PN · <class> · <CONFIRMED|PLAUSIBLE> · `path:lines` ``; optional ``- Also: `path:lines` ``; one bold sentence naming the problem; `> **Impact:** what breaks, for whom, when, and whether a path reaches it today` (design: "none today; the current code is correct" plus the decision); bullets `- Evidence:` (rules findings: `- Rule: "<verbatim>" (<source path>)`), `- Fix:` or `Fix options:`.
-  7. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `bug`, `data-integrity`, `concurrency`, `security` or `compatibility` finding makes it `incorrect`.
+  7. `## Verdict: correct|incorrect` with 1–3 bullets, one on what existing PR comments already cover. Only a CONFIRMED `security` finding, or a CONFIRMED P0–P2 `bug`, `data-integrity`, `concurrency` or `compatibility` finding, makes it `incorrect`.
   8. `## Disagreements` only for existing PR comments you actively disagree with.
 - **Formatting:** GitHub-flavored markdown; below each headline only bullets, one fact each, ≤ 2 short sentences; blank line around every heading, table, blockquote, list and fence; code ≤ 3 lines; `suggestion` blocks only for exact replacements with original indentation; matter-of-fact tone, no flattery.
 
